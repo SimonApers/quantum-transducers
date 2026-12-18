@@ -1,0 +1,54 @@
+name: Challenge a statement, solution or goal
+description: Report an ambiguity or error in a problem statement, dispute a claimed or accepted solution, or object to how a goal is framed.
+title: "[Challenge] "
+labels: ["challenge"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Challenges are how the registry stays correct, and finding a flaw is credited.
+        Moving a solved problem back to under-revision needs a substantiated challenge seconded by an independent researcher.
+  - type: input
+    id: target
+    attributes:
+      label: What are you challenging?
+      placeholder: "QT-7 statement v2 / QT-7 note 2027-01-10-proof / goal G2"
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - Statement is ambiguous or ill-posed
+        - Statement is false or trivial as written
+        - Gap or error in a claimed solution
+        - Gap or error in an accepted solution
+        - Objection to a goal's framing
+        - Duplicate of another problem
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Be specific; a counterexample, the step that fails, or a proposed corrected statement.
+    validations:
+      required: true
+  - type: input
+    id: responsible
+    attributes:
+      label: Responsible person
+    validations:
+      required: true
+  - type: dropdown
+    id: ai_use
+    attributes:
+      label: AI use
+      options:
+        - none
+        - assisted
+        - substantial
+        - generated
+    validations:
+      required: true

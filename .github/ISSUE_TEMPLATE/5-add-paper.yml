@@ -1,0 +1,24 @@
+name: Add a paper
+description: Suggest a paper for the shared bibliography and reading list.
+title: "[Paper] "
+labels: ["literature"]
+body:
+  - type: input
+    id: arxiv
+    attributes:
+      label: arXiv ID or DOI
+      placeholder: "arXiv:2311.15873"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters for QTrans
+      description: Which goals or problems it touches, in a sentence or two.
+    validations:
+      required: true
+  - type: input
+    id: problems
+    attributes:
+      label: Related problems
+      placeholder: "QT-2, QT-3"

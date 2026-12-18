@@ -1,0 +1,100 @@
+name: Report progress
+description: Record a contribution to a problem (partial result, solution claim, verification, failed attempt, digest of a Zulip thread...). A curator files it as a note.
+title: "[QT-?] "
+labels: ["contribution"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Comfortable with git? Open a pull request that adds `problems/QT-n/notes/YYYY-MM-DD-slug.md` from `templates/note.md` instead.
+        Every contribution names one human who answers for it. Disclose AI use honestly: it does not reduce credit for understanding and verifying.
+  - type: input
+    id: problem
+    attributes:
+      label: Problem
+      placeholder: "QT-7"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of contribution
+      options:
+        - idea
+        - partial-result
+        - solution
+        - counterexample
+        - verification
+        - failed-attempt
+        - reformulation
+        - literature
+        - digest
+        - challenge
+    validations:
+      required: true
+  - type: input
+    id: statement_version
+    attributes:
+      label: Statement version addressed
+      placeholder: "1"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Two or three sentences on what this changes.
+    validations:
+      required: true
+  - type: textarea
+    id: body
+    attributes:
+      label: Claims and argument
+      description: Precise claims, then the argument or a link to a PDF, arXiv preprint or Lean file. Mark what is rigorous and what is heuristic.
+    validations:
+      required: true
+  - type: input
+    id: verifies
+    attributes:
+      label: "For a verification: which note or claim did you check, and how?"
+      placeholder: "QT-7 note 2027-01-10-proof: checked line by line; Lemma 3 numerically for n ≤ 12"
+  - type: input
+    id: responsible
+    attributes:
+      label: Responsible person
+      description: The human who answers for this contribution (ORCID or GitHub handle).
+    validations:
+      required: true
+  - type: input
+    id: contributors
+    attributes:
+      label: Other contributors
+  - type: dropdown
+    id: understanding
+    attributes:
+      label: Does the responsible person fully understand the argument?
+      options:
+        - full
+        - partial
+    validations:
+      required: true
+  - type: dropdown
+    id: ai_use
+    attributes:
+      label: AI use
+      options:
+        - none
+        - assisted
+        - substantial
+        - generated
+    validations:
+      required: true
+  - type: input
+    id: ai_details
+    attributes:
+      label: If AI was used, what did it do?
+  - type: input
+    id: links
+    attributes:
+      label: Links
+      description: Zulip thread, preprint, code.

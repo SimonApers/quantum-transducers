@@ -1,0 +1,105 @@
+name: Propose a problem
+description: Submit an open problem or sub-problem for the QTrans registry. A curator turns accepted proposals into a problem page.
+title: "[Proposal] "
+labels: ["proposal", "needs-curation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing a problem. Write math as on GitHub: inline `$W(S,\xi)$`, display math in a ```` ```math ```` block.
+        Search the [problem index](../blob/main/problems/INDEX.md) first. Curators check the four criteria below; they do not judge correctness.
+  - type: input
+    id: title
+    attributes:
+      label: Short title
+      placeholder: "Space-efficient simulation of measurements in transducers"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - question
+        - conjecture
+        - task
+    validations:
+      required: true
+  - type: textarea
+    id: statement
+    attributes:
+      label: Statement
+      description: Precise and self-contained. Use the notation in glossary/notation.md or define what you use.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What counts as a solution
+      description: What would settle it positively, what would settle it negatively, and what counts as partial progress.
+    validations:
+      required: true
+  - type: dropdown
+    id: goals
+    attributes:
+      label: Goal(s) it serves
+      multiple: true
+      options:
+        - "G1: Efficient composition of quantum algorithms"
+        - "G2: Optimal primitives as transducers"
+        - "G3: Quantum walks and graph algorithms through transducers"
+        - "G4: Structure of the transducer model"
+        - "None fits (explain below)"
+    validations:
+      required: true
+  - type: input
+    id: parent
+    attributes:
+      label: Parent problem (for a sub-problem)
+      description: "The parent's ID and how this relates to it: special-case, lemma, relaxation, step or variant."
+      placeholder: "QT-3, special-case"
+  - type: textarea
+    id: context
+    attributes:
+      label: Motivation and known results
+      description: Why it matters, what is known, with references (arXiv IDs are fine).
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Where the problem first appeared, if not here.
+      placeholder: "[ARZ26, Sec. 1.7] or a Zulip link"
+  - type: input
+    id: posed_by
+    attributes:
+      label: Posed by
+      description: Names to credit, with ORCID or GitHub handle.
+    validations:
+      required: true
+  - type: dropdown
+    id: ai_use
+    attributes:
+      label: AI use in drafting this proposal
+      options:
+        - none
+        - assisted
+        - substantial
+        - generated
+    validations:
+      required: true
+  - type: checkboxes
+    id: criteria
+    attributes:
+      label: Curation criteria
+      description: Adapted from OpenContexts (arXiv:2612.13799).
+      options:
+        - label: "Clarity: the assumptions and the objective are fixed, so a solution would be unambiguous."
+          required: true
+        - label: "Relevance: it is motivated by the literature and serves at least one goal."
+          required: true
+        - label: "Significance: solving it would move that goal forward."
+          required: true
+        - label: "Feasibility: it looks within reach of current techniques, though not necessarily easy."
+          required: true

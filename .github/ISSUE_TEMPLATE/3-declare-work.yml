@@ -1,0 +1,46 @@
+name: Declare work on a problem
+description: Say publicly that you or your group work on a problem. Declarations are non-exclusive and expire after 6 months unless renewed.
+title: "[Declare] QT-? "
+labels: ["declare-work"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A declaration helps others coordinate; it reserves nothing. Only the fields below become public.
+        The content of your work stays wherever you keep it, for example a private Zulip working-group channel.
+  - type: input
+    id: problem
+    attributes:
+      label: Problem
+      placeholder: "QT-7"
+    validations:
+      required: true
+  - type: input
+    id: who
+    attributes:
+      label: Who
+      description: Names or group as they should appear publicly.
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Contact
+      placeholder: "Zulip @Name"
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Would you like a private Zulip working-group channel?
+      options:
+        - "No"
+        - "Yes, please create one"
+        - "We already have one"
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Terms
+      options:
+        - label: I understand the declaration is non-exclusive and expires after 6 months unless renewed.
+          required: true

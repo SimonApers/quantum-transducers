@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Discuss on Zulip first
+    url: https://qtrans.zulipchat.com   # TODO: your Zulip URL
+    about: Questions, ideas and half-formed thoughts belong in Zulip. Use these forms once something is ready to be recorded.
+  - name: Read the problem index
+    url: https://github.com/ORG/qtrans/blob/main/problems/INDEX.md   # TODO: your repository URL
+    about: Check whether your problem is already listed before proposing it.
