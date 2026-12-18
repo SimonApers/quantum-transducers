@@ -6,7 +6,7 @@ Community based knowledge repository on transducers for quantum algorithms (as i
 - **Goals:** [goals/](goals/): the long-term aims the problems serve.
 - **Notation:** [glossary/notation.md](glossary/notation.md). 
 - **Reading list:** [literature/](literature/).
-- **Discussion:** [Zulip](https://qutra.zulipchat.com/join/7zm3eqsbpvglmmqfseef65qo/). Each problem has a topic named after its ID in the `#problems` channel.
+- **Discussion:** [Zulip](https://qutra.zulipchat.com/join/tuhfy3iczfnbcynxrx4j6ssz/). Each problem has a topic named after its ID in the `#problems` channel.
 
 ## Statuses
 

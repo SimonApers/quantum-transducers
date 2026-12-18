@@ -1,8 +1,8 @@
 # QTrans registry settings. Curators edit this file; tools/qtrans.py reads it.
 
 name: QTrans
-repo_url: https://github.com/ORG/qtrans          # TODO: set once the repository exists
-zulip_url: https://qtrans.zulipchat.com           # TODO: set once the Zulip organization exists
+repo_url: https://github.com/SimonApers/quantum-transducers         # TODO: set once the repository exists
+zulip_url: https://qutra.zulipchat.com/join/tuhfy3iczfnbcynxrx4j6ssz/           # TODO: set once the Zulip organization exists
 
 verification:
   # Independent humans who must each file a verification note before an
