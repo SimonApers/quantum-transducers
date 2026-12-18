@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use the QTrans registry, please cite it as below and cite individual problems by ID and statement version."
+title: "QTrans: a community registry of open problems on quantum transducers"
+type: dataset
+authors:
+  - name: "QTrans contributors"
+repository-code: "https://github.com/ORG/qtrans"   # TODO: your repository URL
+license: CC-BY-4.0
+keywords:
+  - quantum algorithms
+  - transducers
+  - open problems
+# After the first release is archived on Zenodo, add:
+# doi: 10.5281/zenodo.XXXXXXX

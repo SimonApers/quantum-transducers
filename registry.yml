@@ -1,0 +1,34 @@
+# QTrans registry settings. Curators edit this file; tools/qtrans.py reads it.
+
+name: QTrans
+repo_url: https://github.com/ORG/qtrans          # TODO: set once the repository exists
+zulip_url: https://qtrans.zulipchat.com           # TODO: set once the Zulip organization exists
+
+verification:
+  # Independent humans who must each file a verification note before an
+  # unpublished solution can move from under-revision to solved.
+  # OpenContexts (arXiv:2612.13799) uses 3; QTrans starts at 2 because the
+  # community is small. Change it here and in GOVERNANCE.md together.
+  independent_verifiers_required: 2
+
+declarations:
+  # A "working_on" declaration is a public, non-exclusive signal that someone is
+  # working on a problem. It goes stale (validator warning) after this many months
+  # unless renewed by updating "since".
+  expire_after_months: 6
+
+# Area keys used in the "areas" field of problems and as GitHub labels "area: <key>".
+areas:
+  foundations: Definitions, canonical forms, transduction action, catalysts
+  composition: Functional, sequential, iterated and loop composition
+  time-complexity: Implementation cost, circuit model versus QRAG model
+  space-complexity: Space cost, simulation of intermediate measurements
+  adversary: Adversary bound, state conversion, Las Vegas complexity
+  error-reduction: Purifiers, exactness, error dependence
+  quantum-walks: Electric networks, elfs, hitting times, amortized walks
+  primitives: Amplitude amplification and estimation, phase estimation, LCU, block-encodings
+  symmetry: Representation theory, optimal constants
+  variable-time: Variable-time and variable-cost subroutines
+  lower-bounds: Lower bounds and optimality
+  frameworks: Span programs, graph composition, multidimensional quantum walks, QSVT
+  applications: Concrete algorithmic applications

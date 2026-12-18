@@ -22,8 +22,7 @@ The rules for moving between statuses, verifying solutions, crediting contributi
 
 ## Citing
 
-Cite a problem by its ID and statement version, for example "QTrans problem QT-7 (statement v2)", with a 
-link to its page. See [CITATION.cff](CITATION.cff) for the registry as a whole.
+Cite a problem by its ID and statement version, for example "QTrans problem QT-7 (statement v2)", with a link to its page. See [CITATION.cff](CITATION.cff) for the registry as a whole.
 
 ## Licence
 

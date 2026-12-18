@@ -9,7 +9,7 @@ goals:
 parent:
 relation:
 areas:
-  - primitives, symmetry, adversary
+  - "areas: [primitives, symmetry, adversary]"
 related:
   - id: QT-2
     type: see-also
