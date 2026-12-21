@@ -4,11 +4,10 @@ Community based knowledge repository on transducers for quantum algorithms (as i
 
 - **Problems:** [problems/INDEX.md](problems/INDEX.md): every problem, its status and who is working on it.
 - **Goals:** [goals/](goals/): the long-term aims the problems serve.
+- **AI notes:** [ai/INDEX.md](ai/INDEX.md): AI-produced material about each problem, shared as is and kept apart from the curated notes.
 - **Notation:** [glossary/notation.md](glossary/notation.md). 
 - **Reading list:** [literature/](literature/).
 - **Discussion:** [Zulip](https://qutra.zulipchat.com/join/tuhfy3iczfnbcynxrx4j6ssz/). Each problem has a topic named after its ID in the `#problems` channel.
-
-This project is kindly sponsored by [Zulip](https://zulip.com/). Zulip is an organized team chat app designed for efficient communication.
 
 ## Statuses
 

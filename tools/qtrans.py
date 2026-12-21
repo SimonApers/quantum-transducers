@@ -9,6 +9,7 @@ Commands (run from anywhere inside the repository):
                                                --check only reports whether they are out of date
   python tools/qtrans.py new-problem --title "..." [--goal G1] [--parent QT-3 --relation special-case]
   python tools/qtrans.py new-note QT-3 --slug short-name --kind partial-result
+  python tools/qtrans.py new-ai-note QT-3 --slug short-name --kind attempt
   python tools/qtrans.py from-zulip [FILE]     convert a Zulip message (stdin by default) to GitHub markdown
 
 Requires Python 3.10+ and PyYAML (pip install -r tools/requirements.txt).
@@ -31,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PROBLEMS = ROOT / "problems"
 GOALS = ROOT / "goals"
 TEMPLATES = ROOT / "templates"
+AI = ROOT / "ai"
 
 PROBLEM_STATUSES = ["proposed", "open", "under-revision", "solved", "retired"]
 MAIN_LIST = {"open", "under-revision", "solved"}
@@ -46,12 +48,17 @@ AI_USE = {"none", "assisted", "substantial", "generated"}
 UNDERSTANDING = {"full", "partial"}
 ANSWERS = {"positive", "negative", "other"}
 ROUTES = {"publication", "verification"}
+AI_KINDS = ["attempt", "idea", "proof-sketch", "counterexample-search", "computation", "formalization",
+            "literature-search", "other"]
+HUMAN_CHECK = ["none", "skimmed", "partial", "full"]
+AI_ATTACHMENT_EXT = {".md", ".txt", ".pdf", ".py", ".ipynb", ".lean", ".tex", ".json", ".csv", ".zip",
+                     ".png", ".jpg", ".jpeg", ".svg", ".jl", ".m", ".nb", ".sage"}
 
 PROBLEM_ID = re.compile(r"^QT-[1-9][0-9]*$")
 GOAL_ID = re.compile(r"^G[1-9][0-9]*$")
 NOTE_FILE = re.compile(r"^(\d{4}-\d{2}-\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
 FRONT_MATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*\n?", re.DOTALL)
-PLACEHOLDER = re.compile(r"\bTBD\b|QT-NEW|G-NEW|YYYY-MM-DD|ORCID or @github")
+PLACEHOLDER = re.compile(r"\bTBD\b|QT-NEW|G-NEW|YYYY-MM-DD|ORCID or @github|Name \(@github\)")
 GENERATED = re.compile(r"<!-- qtrans:begin (\w+) -->.*?<!-- qtrans:end \1 -->", re.DOTALL)
 
 
@@ -116,6 +123,13 @@ def load_problems() -> dict[str, Doc]:
 
 def load_notes(pid: str) -> list[Doc]:
     folder = PROBLEMS / pid / "notes"
+    if not folder.exists():
+        return []
+    return [Doc(p) for p in sorted(folder.glob("*.md"))]
+
+
+def load_ai_notes(pid: str) -> list[Doc]:
+    folder = AI / pid
     if not folder.exists():
         return []
     return [Doc(p) for p in sorted(folder.glob("*.md"))]
@@ -361,6 +375,93 @@ def check_resolution(pid: str, doc: Doc, names: dict, cfg: dict, rep: Report):
         rep.error(where, f"solved by verification needs {needed} independent verification notes; found {len(verifiers)}")
 
 
+def check_ai(problems: dict, cfg: dict, rep: Report):
+    """ai/ mirrors problems/: ai/QT-n/ holds AI notes (YYYY-MM-DD-slug.md) and, next to each note,
+    an optional attachment folder with the same name (YYYY-MM-DD-slug/)."""
+    if not AI.exists():
+        return
+    max_mb = (cfg.get("ai") or {}).get("max_attachment_mb", 10)
+    for entry in sorted(AI.iterdir()):
+        rel = entry.relative_to(ROOT).as_posix()
+        if entry.is_file():
+            if entry.name not in ("README.md", "INDEX.md", ".gitkeep"):
+                rep.error(rel, "only README.md and INDEX.md sit directly in ai/; AI notes go in ai/QT-<n>/")
+            continue
+        if not PROBLEM_ID.match(entry.name):
+            rep.error(rel, "folders in ai/ are named after a problem: QT-<n>")
+            continue
+        if entry.name not in problems:
+            rep.error(rel, f"no problem {entry.name}: ai/ mirrors problems/, so problems/{entry.name}/ must exist")
+            continue
+        sv = problems[entry.name].meta.get("statement_version", 1)
+        stems = {f.stem for f in entry.glob("*.md")}
+        for item in sorted(entry.iterdir()):
+            irel = item.relative_to(ROOT).as_posix()
+            if item.is_file():
+                if item.name == ".gitkeep":
+                    continue
+                if item.suffix != ".md":
+                    rep.error(irel, "AI notes are .md files; other files go in the note's attachment folder")
+                    continue
+                check_ai_note(entry.name, Doc(item), sv if isinstance(sv, int) else 1, rep)
+            elif item.is_dir():
+                if item.name not in stems:
+                    rep.error(irel, "an attachment folder must have the same name as its note, without .md")
+                for f in sorted(item.rglob("*")):
+                    if not f.is_file():
+                        continue
+                    frel = f.relative_to(ROOT).as_posix()
+                    if f.suffix.lower() not in AI_ATTACHMENT_EXT:
+                        rep.error(frel, f"file type {f.suffix or '(none)'} is not accepted; allowed: "
+                                        f"{', '.join(sorted(AI_ATTACHMENT_EXT))}")
+                    if f.stat().st_size > max_mb * 1024 * 1024:
+                        rep.error(frel, f"larger than {max_mb} MB; link to it instead (registry.yml: ai.max_attachment_mb)")
+
+
+def check_ai_note(pid: str, n: Doc, statement_version: int, rep: Report):
+    where = n.rel
+    if n.error:
+        rep.error(where, n.error)
+        return
+    m = n.meta
+    fm = NOTE_FILE.match(n.path.name)
+    if not fm:
+        rep.error(where, "AI notes are named YYYY-MM-DD-short-slug.md (lowercase, hyphens)")
+    if m.get("problem") != pid:
+        rep.error(where, f"problem is {m.get('problem')!r}, expected {pid!r} (the folder)")
+    d = as_date(m.get("date"))
+    if d is None:
+        rep.error(where, "date must be YYYY-MM-DD")
+    elif fm and d.isoformat() != fm.group(1):
+        rep.error(where, f"date {d} does not match the file name")
+    if not text(m.get("title")):
+        rep.error(where, "title is empty")
+    if m.get("kind") not in AI_KINDS:
+        rep.error(where, f"kind must be one of {AI_KINDS}")
+    if not text(m.get("submitted_by")):
+        rep.error(where, "submitted_by must name the human who ran the AI and shares this note")
+    if not as_list(m.get("tools")):
+        rep.error(where, "tools must list the models or tools used")
+    if m.get("human_check") not in HUMAN_CHECK:
+        rep.error(where, f"human_check must be one of {HUMAN_CHECK}")
+    sv = m.get("statement_version")
+    if not isinstance(sv, int) or sv < 1:
+        rep.error(where, "statement_version must be a positive integer")
+    elif sv > statement_version:
+        rep.error(where, f"refers to statement v{sv}, but the problem is at v{statement_version}")
+    folder = n.path.with_suffix("")
+    for a in as_list(m.get("attachments")):
+        if not (folder / str(a)).is_file():
+            rep.error(where, f"attachment {a!r} not found in {folder.relative_to(ROOT).as_posix()}/")
+    promoted = m.get("promoted_to")
+    if promoted:
+        target = ROOT / str(promoted)
+        if not str(promoted).startswith(f"problems/{pid}/notes/") or not target.is_file():
+            rep.error(where, f"promoted_to must be an existing note in problems/{pid}/notes/, got {promoted!r}")
+    if has_placeholder(n):
+        rep.warn(where, "contains a placeholder (QT-NEW, YYYY-MM-DD or 'Name (@github)') to fill in")
+
+
 def detect_cycles(problems: dict, rep: Report):
     for pid, doc in problems.items():
         seen, cur = {pid}, doc.meta.get("parent")
@@ -382,11 +483,13 @@ def cmd_check(_args) -> int:
     for pid, doc in problems.items():
         check_problem(pid, doc, problems, goals, cfg, rep)
     detect_cycles(problems, rep)
+    check_ai(problems, cfg, rep)
     for w in rep.warnings:
         print(f"warning  {w}")
     for e in rep.errors:
         print(f"ERROR    {e}")
-    print(f"qtrans check: {len(goals)} goals, {len(problems)} problems, "
+    n_ai = sum(len(load_ai_notes(pid)) for pid in problems)
+    print(f"qtrans check: {len(goals)} goals, {len(problems)} problems, {n_ai} AI notes, "
           f"{len(rep.errors)} errors, {len(rep.warnings)} warnings")
     return 1 if rep.errors else 0
 
@@ -442,8 +545,10 @@ def render_index(problems: dict, goals: dict, cfg: dict) -> str:
         rel = f" *({m.get('relation')} of {m.get('parent')})*" if m.get("parent") else ""
         goals_s = ", ".join(as_list(m.get("goals"))) or "no goal"
         n_notes = len(load_notes(pid))
+        n_ai = len(load_ai_notes(pid))
+        ai_s = f" · {n_ai} AI note{'s' if n_ai != 1 else ''}" if n_ai else ""
         out.append(f"{'  ' * depth}- **{link(pid)}** {text(m.get('title'))} · `{m.get('status')}` · "
-                   f"{goals_s} · {n_notes} note{'s' if n_notes != 1 else ''}{rel}")
+                   f"{goals_s} · {n_notes} note{'s' if n_notes != 1 else ''}{ai_s}{rel}")
         for child in kids.get(pid, []):
             if problems[child].meta.get("status") in MAIN_LIST:
                 tree(child, depth + 1)
@@ -503,10 +608,27 @@ def render_index(problems: dict, goals: dict, cfg: dict) -> str:
     return "\n".join(out)
 
 
+def render_ai_table(pid: str, prefix: str) -> list[str]:
+    rows = ["| Date | Kind | AI note | Submitted by | Tools | Human check | Promoted to |",
+            "| --- | --- | --- | --- | --- | --- | --- |"]
+    for n in sorted(load_ai_notes(pid), key=lambda x: x.path.name, reverse=True):
+        m = n.meta
+        promoted = text(m.get("promoted_to"))
+        promoted_s = f"[note]({prefix}../{promoted})" if promoted else ""
+        rows.append(f"| {text(m.get('date'))} | {text(m.get('kind'))} | [{note_title(n)}]({prefix}{pid}/{n.path.name}) | "
+                    f"{text(m.get('submitted_by'))} | {', '.join(map(str, as_list(m.get('tools'))))} | "
+                    f"{text(m.get('human_check'))} | {promoted_s} |")
+    return rows
+
+
 def render_notes_block(pid: str) -> str:
+    ai_notes = load_ai_notes(pid)
+    ai_part = (["", f"**AI notes** ({len(ai_notes)}): material produced with AI and shared as is, not reviewed "
+                    "for correctness. See [ai/README.md](../../ai/README.md).", ""]
+               + render_ai_table(pid, "../../ai/")) if ai_notes else []
     notes = load_notes(pid)
     if not notes:
-        return "*No notes yet.*"
+        return "\n".join(["*No notes yet.*"] + ai_part)
     names = {n.path.name: n for n in notes}
     verified = defaultdict(list)
     for n in notes:
@@ -520,7 +642,7 @@ def render_notes_block(pid: str) -> str:
         m = n.meta
         lines.append(f"| {text(m.get('date'))} | {text(m.get('kind'))} | [{note_title(n)}](notes/{n.path.name}) | "
                      f"{text(m.get('responsible'))} | {text(m.get('ai_use'))} | {', '.join(verified.get(n.path.name, []))} |")
-    return "\n".join(lines)
+    return "\n".join(lines + ai_part)
 
 
 def render_subproblems_block(pid: str, problems: dict) -> str:
@@ -574,6 +696,25 @@ def render_credits(problems: dict, goals: dict) -> str:
     return "\n".join(out + [""])
 
 
+def render_ai_index(problems: dict) -> str:
+    out = ["# AI notes index", "",
+           "> Generated by `python tools/qtrans.py index`. Do not edit by hand.", "",
+           "AI notes are shared as they are and are not reviewed for correctness. They count as progress only "
+           "once a human takes one up in a note in the problem's `notes/` folder (see [README.md](README.md)).", ""]
+    total = 0
+    for pid, doc in problems.items():
+        notes = load_ai_notes(pid)
+        if not notes:
+            continue
+        total += len(notes)
+        out += [f"## [{pid}](../problems/{pid}/) · {text(doc.meta.get('title'))}", ""]
+        out += render_ai_table(pid, "")
+        out.append("")
+    if not total:
+        out += ["*No AI notes yet.*", ""]
+    return "\n".join(out)
+
+
 def cmd_index(args) -> int:
     cfg = load_config()
     goals = load_goals()
@@ -586,6 +727,8 @@ def cmd_index(args) -> int:
         PROBLEMS / "INDEX.md": render_index(problems, goals, cfg),
         ROOT / "CREDITS.md": render_credits(problems, goals),
     }
+    if AI.exists():
+        targets[AI / "INDEX.md"] = render_ai_index(problems)
     for pid, doc in problems.items():
         new = replace_block(doc.text, "notes", render_notes_block(pid))
         new = replace_block(new, "subproblems", render_subproblems_block(pid, problems))
@@ -678,6 +821,28 @@ def cmd_new_note(args) -> int:
     return 0
 
 
+def cmd_new_ai_note(args) -> int:
+    problems = load_problems()
+    if args.problem not in problems:
+        sys.exit(f"qtrans: unknown problem {args.problem}")
+    if args.kind not in AI_KINDS:
+        sys.exit(f"qtrans: --kind must be one of {AI_KINDS}")
+    today = dt.date.today().isoformat()
+    sv = problems[args.problem].meta.get("statement_version", 1)
+    content = (TEMPLATES / "ai-note.md").read_text(encoding="utf-8")
+    content = set_field(content, "problem", args.problem)
+    content = set_field(content, "date", today)
+    content = set_field(content, "kind", args.kind)
+    content = set_field(content, "statement_version", str(sv))
+    path = AI / args.problem / f"{today}-{slugify(args.slug)}.md"
+    if path.exists():
+        sys.exit(f"qtrans: {path.relative_to(ROOT)} already exists; pick another --slug")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    print(f"Created {path.relative_to(ROOT).as_posix()}; put attachments in {path.with_suffix('').relative_to(ROOT).as_posix()}/")
+    return 0
+
+
 # --------------------------------------------------------------------------- Zulip conversion
 
 INLINE_MATH = re.compile(r"\$\$(.+?)\$\$")
@@ -752,6 +917,10 @@ def main(argv=None) -> int:
     p_note.add_argument("problem")
     p_note.add_argument("--slug", required=True)
     p_note.add_argument("--kind", required=True, choices=NOTE_KINDS)
+    p_ai = sub.add_parser("new-ai-note", help="create a dated AI note for a problem in ai/")
+    p_ai.add_argument("problem")
+    p_ai.add_argument("--slug", required=True)
+    p_ai.add_argument("--kind", required=True, choices=AI_KINDS)
     p_z = sub.add_parser("from-zulip", help="convert Zulip markdown to GitHub markdown")
     p_z.add_argument("file", nargs="?")
     args = parser.parse_args(argv)
@@ -760,6 +929,7 @@ def main(argv=None) -> int:
         "index": cmd_index,
         "new-problem": cmd_new_problem,
         "new-note": cmd_new_note,
+        "new-ai-note": cmd_new_ai_note,
         "from-zulip": cmd_from_zulip,
     }[args.cmd](args)
 

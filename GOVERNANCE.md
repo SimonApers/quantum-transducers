@@ -66,6 +66,11 @@ AI did. Every contribution names one human who answers for it. AI-generated mate
 only after human scrutiny. Good practice: claim only the understanding you have, cite sources, keep logs
 of AI sessions you relied on.
 
+AI-produced material that no human has fully checked can be shared as an AI note in `ai/QT-n/`, a tree
+parallel to `problems/` (see [ai/README.md](ai/README.md)). Maintainers check AI notes for format, scope and
+disclosure, not correctness. An AI note changes no status and earns no credit by itself: it counts once a human
+checks it and records the result as a note in the problem's `notes/` folder, which then links back to it.
+
 ## Confidentiality
 
 - The repository is public. Anything merged into it is published.

@@ -32,3 +32,7 @@ areas:
   lower-bounds: Lower bounds and optimality
   frameworks: Span programs, graph composition, multidimensional quantum walks, QSVT
   applications: Concrete algorithmic applications
+
+ai:
+  # Largest accepted attachment in ai/QT-n/<note>/, in MB. Larger files: link to them instead.
+  max_attachment_mb: 10

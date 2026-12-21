@@ -284,6 +284,39 @@ def goal_update(gid: str, path: str, old: dict, new: dict, commit: str) -> str |
     return "\n".join(changes) + f"\n\n{link('Goal page', page_url(path))}{commit}"
 
 
+AI_NOTE = re.compile(r"^ai/(QT-\d+)/\d{4}-\d{2}-\d{2}-[^/]+\.md$")
+
+
+def ai_note_messages(before: str, after: str) -> list[tuple[str, str, str]]:
+    """New AI notes, and AI notes newly taken up (promoted_to set), posted in their problem's topic."""
+    out = []
+    for line in git("diff", "--name-status", "-M", before, after, "--", "ai").splitlines():
+        parts = line.split("\t")
+        letter, old, new = parts[0][0], parts[1], parts[-1]
+        m = AI_NOTE.match(new)
+        if letter == "D" or not m:
+            continue
+        pid = m.group(1)
+        meta, _ = split_page(show(after, new))
+        old_meta, _ = split_page(show(before, old)) if letter != "A" else ({}, "")
+        problem_meta, _ = split_page(show(after, f"problems/{pid}/README.md"))
+        if not meta or not problem_meta:
+            continue
+        note = link(to_zulip_math(str(meta.get("title") or new.rsplit("/", 1)[-1])), page_url(new))
+        if not old_meta:
+            tools = ", ".join(str(t) for t in as_list(meta.get("tools"))) or "?"
+            text = (f"New AI note ({meta.get('kind', '?')}): {note}\n"
+                    f"Submitted by {meta.get('submitted_by') or '?'} · tools: {tools} · "
+                    f"human check: `{meta.get('human_check', '?')}`\n"
+                    "_Shared as is, not reviewed for correctness._")
+        elif meta.get("promoted_to") and meta.get("promoted_to") != old_meta.get("promoted_to"):
+            text = f"The AI note {note} was taken up in {link('a progress note', page_url(meta['promoted_to']))}."
+        else:
+            continue
+        out.append((problems_channel(), problem_topic(problem_meta, pid), text))
+    return out
+
+
 def problems_for_goal(after: str, gid: str) -> list[tuple[str, str]]:
     found = []
     for entry in git("ls-tree", "--name-only", f"{after}:problems").split():
@@ -338,6 +371,9 @@ def run_push(bootstrap: bool = False) -> int:
                                  goal_intro(gid, new_path, new_meta, new_body, problems_for_goal(after, gid))))
             elif update := goal_update(gid, new_path, old_meta, new_meta, commit):
                 messages.append((goals_channel(), goal_topic(old_meta, gid), update))
+
+    if not bootstrap:
+        messages += ai_note_messages(before, after)
 
     if len(messages) > MAX_POSTS:
         print(f"warning: {len(messages)} messages, posting only the first {MAX_POSTS}", file=sys.stderr)

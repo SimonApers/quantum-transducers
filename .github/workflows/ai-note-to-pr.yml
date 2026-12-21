@@ -1,0 +1,42 @@
+name: ai-note-to-pr
+
+# When someone submits the "Add an AI note" form, write the note into ai/QT-n/ (with its transcript and
+# attachments), check it, and open a pull request for a maintainer to review and merge.
+#
+# One-time setup (repository owner): Settings -> Actions -> General -> Workflow permissions ->
+# tick "Allow GitHub Actions to create and approve pull requests".
+#
+# To file an issue again after it was edited: Actions -> ai-note-to-pr -> Run workflow, with the issue number.
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number of an "Add an AI note" issue
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  pull-request:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      startsWith(github.event.issue.title, '[AI note]') ||
+      contains(github.event.issue.labels.*.name, 'ai-note')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/requirements.txt
+      - name: Write the note and open the pull request
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.inputs.issue }}
+        run: python3 tools/ai_note_to_pr.py

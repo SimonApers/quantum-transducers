@@ -1,0 +1,125 @@
+name: Add an AI note
+description: "Share AI-produced material about a problem (attempt, proof sketch, computation, transcript). A bot files it in ai/QT-n/."
+title: "[AI note] QT-? "
+labels: ["ai-note"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        AI notes are shared as they are: maintainers check format and disclosure, not correctness. They are kept
+        apart from curated notes, and become progress only when a human takes them up (see `ai/README.md`).
+        When you submit, a bot opens a pull request adding your note to `ai/QT-n/`. Write math as on GitHub, inline `$x$`.
+  - type: input
+    id: problem
+    attributes:
+      label: Problem
+      placeholder: "QT-1"
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: One-line title
+      placeholder: "Attempt at an S_N-symmetric catalyst for exact counting"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - attempt
+        - idea
+        - proof-sketch
+        - counterexample-search
+        - computation
+        - formalization
+        - literature-search
+        - other
+    validations:
+      required: true
+  - type: input
+    id: tools
+    attributes:
+      label: Tools used
+      description: Models and tools, comma-separated.
+      placeholder: "Claude Opus 5.5, Lean 4"
+    validations:
+      required: true
+  - type: input
+    id: statement_version
+    attributes:
+      label: Statement version the AI worked on
+      placeholder: "1"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: In your own words, two or three sentences on what the AI produced and whether it looks useful.
+    validations:
+      required: true
+  - type: textarea
+    id: asked
+    attributes:
+      label: What the AI was asked
+      description: The task or prompt, in short. The full transcript goes below.
+    validations:
+      required: true
+  - type: textarea
+    id: produced
+    attributes:
+      label: What the AI produced
+      description: The main output. Mark clearly what is unchecked.
+    validations:
+      required: true
+  - type: dropdown
+    id: human_check
+    attributes:
+      label: How much has a human checked the output?
+      options:
+        - "Not checked"
+        - "Skimmed (read through, not verified)"
+        - "Partially (some steps verified)"
+        - "Fully (every step verified)"
+    validations:
+      required: true
+  - type: textarea
+    id: checked
+    attributes:
+      label: What was checked, and how
+  - type: textarea
+    id: problems
+    attributes:
+      label: Known problems
+  - type: textarea
+    id: transcript
+    attributes:
+      label: Transcript
+      description: Paste the chat log, if it is short. For long transcripts, attach a .md or .txt file below instead.
+      render: text
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Attachments
+      description: >-
+        Drag files here: code, notebooks, Lean files, PDFs, transcripts (up to 10 MB each). If GitHub refuses a file
+        type, zip it first.
+  - type: input
+    id: submitted_by
+    attributes:
+      label: Submitted by
+      description: Your name as it should appear, with your GitHub handle.
+      placeholder: "Your Name (@your-github-handle)"
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Before you submit
+      options:
+        - label: "I ran the AI myself or have the right to share this material publicly."
+          required: true
+        - label: "It contains no one else's unpublished results and nothing confidential."
+          required: true

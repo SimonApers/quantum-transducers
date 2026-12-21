@@ -31,7 +31,7 @@ jobs:
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A problems goals CREDITS.md
+            git add -A problems goals ai CREDITS.md
             git commit -m "Regenerate index and credits [skip ci]"
             git push
           fi

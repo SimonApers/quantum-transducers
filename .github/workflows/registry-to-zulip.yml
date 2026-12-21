@@ -4,6 +4,7 @@ name: registry-to-zulip
 #   - A "Propose a problem" issue opens the topic "Proposal: <title>" in #Problems.
 #   - A new problem page opens "QT-n: <title>" in #Problems; a new goal page opens "Gn: <title>" in #Goals.
 #   - Status, statement-version and title changes are posted as updates in those topics.
+#   - A new AI note in ai/QT-n/ is announced in the topic of QT-n, and so is its promotion to a progress note.
 #
 # Setup (repository owner): Settings -> Secrets and variables -> Actions
 #   Secrets:   ZULIP_BOT_EMAIL, ZULIP_BOT_API_KEY   (already there for the paper bot)
@@ -15,6 +16,7 @@ on:
     paths:
       - "problems/**/README.md"
       - "goals/G*.md"
+      - "ai/QT-*/*.md"
   issues:
     types: [opened]
   workflow_dispatch:

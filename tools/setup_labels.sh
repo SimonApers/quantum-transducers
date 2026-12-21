@@ -16,6 +16,7 @@ label "declare-work"      "C5DEF5" "A public, non-exclusive work declaration"
 label "challenge"         "D93F0B" "A challenge to a statement, solution or goal"
 label "literature"        "BFD4F2" "A paper for the bibliography"
 label "meta"              "EDEDED" "About the registry, tools or governance"
+label "ai-note"           "D4C5F9" "AI-produced material for the ai/ tree"
 
 # What it needs
 label "needs-curation"            "F9D0C4" "Waiting for a curator"

@@ -39,6 +39,8 @@ Declarations are public, non-exclusive and expire after 6 months unless renewed.
 Notes are never rewritten after merging; corrections go in a new note. Failed attempts and digests of
 Zulip threads are credited like any other contribution.
 
+Material produced with AI that you have not fully checked goes in an AI note instead (section 7).
+
 ## 5. Claim and verify a solution
 
 1. File a note of kind `solution` (or `counterexample`) with `understanding: full`. The problem moves to    `under-revision`.
@@ -50,6 +52,22 @@ Zulip threads are credited like any other contribution.
 
 Use the "Challenge" form for an ambiguous or false statement, a gap in a claimed or accepted solution, an objection to a goal, or a duplicate. Whoever finds a flaw in a statement is credited when the
 statement is revised.
+
+## 7. Share AI material
+
+AI notes hold what an AI produced about a problem: attempts, proof sketches, searches, computations,
+formalizations, transcripts. They live in `ai/QT-n/`, next to the problem tree rather than in it, and are
+listed in [ai/INDEX.md](ai/INDEX.md) and at the bottom of each problem page.
+
+- **Web:** "Add an AI note" form. Drag code, notebooks, Lean files, PDFs or transcripts into its
+  attachments box (up to 10 MB each). A bot opens a pull request; a maintainer merges it.
+- **Git:** `python tools/qtrans.py new-ai-note QT-7 --slug short-name --kind attempt`; attachments go in the
+  folder of the same name.
+
+Say which tools you used and how much you have checked (`none`, `skimmed`, `partial`, `full`). Maintainers
+check the format and disclosure, not the correctness. An AI note changes no status and earns no credit
+by itself: when you or someone else checks it and records the result as a note (section 4), set the AI note's
+`promoted_to` to that note. Details: [ai/README.md](ai/README.md).
 
 ## Notation and references
 
