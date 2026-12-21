@@ -1,0 +1,75 @@
+name: registry-to-zulip
+
+# Keeps Zulip in step with the registry, using the same bot and secrets as paper-to-zulip.
+#   - A "Propose a problem" issue opens the topic "Proposal: <title>" in #Problems.
+#   - A new problem page opens "QT-n: <title>" in #Problems; a new goal page opens "Gn: <title>" in #Goals.
+#   - Status, statement-version and title changes are posted as updates in those topics.
+#
+# Setup (repository owner): Settings -> Secrets and variables -> Actions
+#   Secrets:   ZULIP_BOT_EMAIL, ZULIP_BOT_API_KEY   (already there for the paper bot)
+#   Variables: ZULIP_PROBLEMS_CHANNEL_ID            (optional; makes the issue reply link to the topic)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "problems/**/README.md"
+      - "goals/G*.md"
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "bootstrap = open a topic for every existing problem and goal (once, at setup); proposal = post a proposal issue again"
+        type: choice
+        options: [bootstrap, proposal]
+        default: bootstrap
+      issue:
+        description: Issue number (only for proposal)
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  ZULIP_SITE: https://qutra.zulipchat.com
+  ZULIP_PROBLEMS_CHANNEL: Problems       # exact channel names, as shown in Zulip
+  ZULIP_GOALS_CHANNEL: Goals
+
+jobs:
+  pages:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.action == 'bootstrap')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: pip install -r tools/requirements.txt
+      - name: Post new problems and goals, and status changes
+        env:
+          ZULIP_BOT_EMAIL: ${{ secrets.ZULIP_BOT_EMAIL }}
+          ZULIP_BOT_API_KEY: ${{ secrets.ZULIP_BOT_API_KEY }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          MODE: ${{ github.event_name == 'push' && 'push' || 'bootstrap' }}
+        run: python3 tools/registry_to_zulip.py "$MODE"
+
+  proposal:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.action == 'proposal') ||
+      (github.event_name == 'issues' &&
+       (startsWith(github.event.issue.title, '[Proposal]') ||
+        contains(github.event.issue.labels.*.name, 'proposal')))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -r tools/requirements.txt
+      - name: Open the proposal topic and reply on the issue
+        env:
+          ZULIP_BOT_EMAIL: ${{ secrets.ZULIP_BOT_EMAIL }}
+          ZULIP_BOT_API_KEY: ${{ secrets.ZULIP_BOT_API_KEY }}
+          ZULIP_PROBLEMS_CHANNEL_ID: ${{ vars.ZULIP_PROBLEMS_CHANNEL_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.inputs.issue }}
+        run: python3 tools/registry_to_zulip.py proposal

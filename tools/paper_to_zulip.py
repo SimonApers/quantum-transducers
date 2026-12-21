@@ -170,8 +170,22 @@ INLINE_MATH = re.compile(r"\$\$(.+?)\$\$|(?<![\\$])\$(?=\S)([^$\n]+?)(?<=\S)\$(?
 
 
 def to_zulip_math(text: str) -> str:
-    """GitHub writes inline math as $x$, Zulip as $$x$$. Existing $$...$$ is left as it is."""
-    return INLINE_MATH.sub(lambda m: f"$${m.group(1) if m.group(1) is not None else m.group(2)}$$", text or "")
+    """GitHub writes inline math as $x$, Zulip as $$x$$. Existing $$...$$ is left as it is,
+    and so is anything inside `code spans` or fenced code blocks."""
+    out, in_fence = [], False
+    for line in (text or "").split("\n"):
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            out.append(line)
+            continue
+        if in_fence:
+            out.append(line)
+            continue
+        parts = re.split(r"(`+[^`]*`+)", line)          # odd indices are code spans
+        for i in range(0, len(parts), 2):
+            parts[i] = INLINE_MATH.sub(lambda m: f"$${m.group(1) if m.group(1) is not None else m.group(2)}$$", parts[i])
+        out.append("".join(parts))
+    return "\n".join(out)
 
 
 def author_list(authors: list[str]) -> str:
@@ -252,6 +266,102 @@ def build_message(meta: dict, kind: str, ident: str, key: str, fields: dict, iss
     return "\n".join(out)
 
 
+# --------------------------------------------------------------------------- already known?
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BIB_PATH = os.environ.get("BIB_PATH", os.path.join(REPO_ROOT, "literature", "references.bib"))
+BIB_ENTRY = re.compile(r"@\w+\s*\{\s*([^,\s]+)\s*,(.*?)(?=\n\s*@|\Z)", re.DOTALL)
+
+
+def same_id(a: str, b: str) -> bool:
+    return re.sub(r"v\d+$", "", a.strip().lower()) == re.sub(r"v\d+$", "", b.strip().lower())
+
+
+def find_in_bib(kind: str, ident: str) -> str | None:
+    """The key of the references.bib entry for this paper, if there is one."""
+    try:
+        text = open(BIB_PATH, encoding="utf-8").read()
+    except OSError:
+        return None
+    for key, body in BIB_ENTRY.findall(text):
+        if kind == "arxiv":
+            hits = re.findall(r"eprint\s*=\s*[{\"]\s*(?:arxiv:)?([^}\"\s]+)", body, re.I)
+            hits += re.findall(r"arxiv\.org/(?:abs|pdf)/([^}\"\s,]+)", body, re.I)
+        else:
+            hits = re.findall(r"doi\s*=\s*[{\"]\s*([^}\"\s]+)", body, re.I)
+            hits += re.findall(r"doi\.org/([^}\"\s,]+)", body, re.I)
+        if any(same_id(h, ident) for h in hits):
+            return key
+    return None
+
+
+def find_earlier_issue(issue: dict, kind: str, ident: str) -> dict | None:
+    """The oldest other "Add a paper" issue about the same paper, open or closed."""
+    if os.environ.get("DRY_RUN") and not os.environ.get("TEST_ISSUES"):
+        return None
+    repo = os.environ["GITHUB_REPOSITORY"]
+    matches = []
+    for page in range(1, 11):
+        batch = json.loads(http(f"https://api.github.com/repos/{repo}/issues?state=all&per_page=100&page={page}",
+                                headers=github_headers()))
+        for other in batch:
+            if "pull_request" in other or other["number"] == issue["number"]:
+                continue
+            labels = {lab.get("name") for lab in other.get("labels", [])}
+            if not (other.get("title", "").lower().startswith("[paper]") or "literature" in labels):
+                continue
+            found = find_identifier(field(parse_form(other.get("body") or ""), "arXiv ID or DOI") or other.get("title", ""))
+            if found and found[0] == kind and same_id(found[1], ident):
+                matches.append(other)
+        if len(batch) < 100:
+            break
+    return min(matches, key=lambda o: o["number"]) if matches else None
+
+
+def topic_of(earlier: dict) -> str | None:
+    """The Zulip topic named in the bot's reply on an earlier issue."""
+    repo = os.environ["GITHUB_REPOSITORY"]
+    comments = json.loads(http(f"https://api.github.com/repos/{repo}/issues/{earlier['number']}/comments?per_page=100",
+                               headers=github_headers()))
+    for c in comments:
+        text = c.get("body") or ""
+        if "Discussion topic opened in Zulip" in text:
+            m = re.search(r"\[#[^\]>]+? > (.+?)\]\(", text) or re.search(r"`#[^`>]+? > ([^`]+)`", text)
+            if m:
+                return m.group(1)
+    return None
+
+
+def close_as_duplicate(issue: dict) -> None:
+    if os.environ.get("DRY_RUN"):
+        print("\n--- issue closed as duplicate ---")
+        return
+    repo = os.environ["GITHUB_REPOSITORY"]
+    try:
+        http(f"https://api.github.com/repos/{repo}/issues/{issue['number']}/labels", headers=github_headers(),
+             json_body={"labels": ["duplicate"]})
+        http(f"https://api.github.com/repos/{repo}/issues/{issue['number']}", headers=github_headers(),
+             json_body={"state": "closed", "state_reason": "not_planned"}, method="PATCH")
+    except urllib.error.HTTPError as exc:
+        print(f"warning: could not label or close the issue ({exc.code})", file=sys.stderr)
+
+
+def duplicate_note(fields: dict, issue: dict, earlier: dict) -> str:
+    who = issue.get("user", {}).get("login", "someone")
+    out = [f"**Proposed again** by {who} in [GitHub issue #{issue['number']}]({issue['html_url']}) "
+           f"(first proposed in [#{earlier['number']}]({earlier['html_url']}))."]
+    summary = to_zulip_math(field(fields, "In one sentence"))
+    why = to_zulip_math(field(fields, "Relevance to QTrans", "Why it matters"))
+    questions = to_zulip_math(field(fields, "Questions for discussion"))
+    if summary:
+        out += ["", f"**In one sentence:** {summary}"]
+    if why:
+        out += ["", f"**Relevance to QTrans:** {why}"]
+    if questions:
+        out += ["", "**Questions for discussion**", questions]
+    return "\n".join(out)
+
+
 # --------------------------------------------------------------------------- posting
 
 def github_headers() -> dict:
@@ -321,21 +431,39 @@ def main() -> int:
         print("No arXiv ID or DOI found.", file=sys.stderr)
         return 1
     kind, ident = found
+    channel = os.environ.get("ZULIP_CHANNEL", "papers")
     meta = None
     try:
         meta = fetch_arxiv(ident) if kind == "arxiv" else fetch_crossref(ident)
     except Exception as exc:  # metadata is helpful, not essential: post anyway
         print(f"warning: could not fetch metadata for {ident}: {exc}", file=sys.stderr)
     meta = meta or {"title": "", "authors": [], "surnames": [], "year": "", "abstract": ""}
-    key = make_key(meta["surnames"], meta["year"] or ("20" + ident[:2] if kind == "arxiv" and ident[:2].isdigit() else ""))
+    bib_key = find_in_bib(kind, ident)
+    key = bib_key or make_key(meta["surnames"], meta["year"] or ("20" + ident[:2] if kind == "arxiv" and ident[:2].isdigit() else ""))
     topic = make_topic(kind, ident, key, meta)
+
+    def where(t: str) -> str:
+        url = topic_link(t)
+        return f"[#{channel} > {t}]({url})" if url else f"`#{channel} > {t}` on {os.environ['ZULIP_SITE']}"
+
+    earlier = find_earlier_issue(issue, kind, ident)
+    if earlier:                                   # already proposed: add to the existing topic instead
+        topic = topic_of(earlier) or topic
+        post_to_zulip(topic, duplicate_note(fields, issue, earlier))
+        rename_issue(issue, canonical_title(meta))
+        comment_on_issue(issue, f"This paper was already proposed in #{earlier['number']}, so no new topic was opened. "
+                                f"Your summary and questions were added to the existing discussion: {where(topic)}.\n\n"
+                                "Closing as a duplicate; reopen it if you meant a different paper.")
+        close_as_duplicate(issue)
+        print(f"Duplicate of #{earlier['number']}: added to #{channel} > {topic}")
+        return 0
+
     post_to_zulip(topic, build_message(meta, kind, ident, key, fields, issue))
     rename_issue(issue, canonical_title(meta))
-    link = topic_link(topic)
-    channel = os.environ.get("ZULIP_CHANNEL", "papers")
-    where = f"[#{channel} > {topic}]({link})" if link else f"`#{channel} > {topic}` on {os.environ['ZULIP_SITE']}"
-    comment_on_issue(issue, f"Discussion topic opened in Zulip: {where}.\n\nSuggested bib key: `{key}`.")
-    print(f"Posted to #{os.environ.get('ZULIP_CHANNEL', 'papers')} > {topic}")
+    bib_line = (f"Already in `literature/references.bib` as `{bib_key}`: no bibliography change needed."
+                if bib_key else f"Suggested bib key: `{key}`.")
+    comment_on_issue(issue, f"Discussion topic opened in Zulip: {where(topic)}.\n\n{bib_line}")
+    print(f"Posted to #{channel} > {topic}")
     return 0
 
 
