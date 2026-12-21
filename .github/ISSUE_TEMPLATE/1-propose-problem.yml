@@ -29,7 +29,7 @@ body:
     id: statement
     attributes:
       label: Statement
-      description: Precise and self-contained. Use the notation in glossary/notation.md or define what you use.
+      description: Precise and self-contained. Define what you use.
     validations:
       required: true
   - type: textarea
@@ -45,10 +45,7 @@ body:
       label: Goal(s) it serves
       multiple: true
       options:
-        - "G1: Efficient composition of quantum algorithms"
-        - "G2: Optimal primitives as transducers"
-        - "G3: Quantum walks and graph algorithms through transducers"
-        - "G4: Structure of the transducer model"
+        - "G1: Optimal primitives as transducers"
         - "None fits (explain below)"
     validations:
       required: true

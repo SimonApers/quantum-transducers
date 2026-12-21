@@ -8,9 +8,8 @@ goals:
   - G1
 parent:
 relation:
-areas:
-  - "areas: [primitives, symmetry, adversary]"
-related:[]
+areas: [primitives, symmetry, adversary]
+related: []
 posed_by: []
 source: Gap left by [DLR26], which treats search, amplitude amplification and estimation but not counting
 curators: []
@@ -23,10 +22,7 @@ last_reviewed: 2026-12-17
 resolution:
 ---
 
-# QT-1 · Space-efficient simulation of measurements in transducers
-
-> Seed draft from the literature, labelled `needs-precise-statement`. A curator must sharpen the statement
-> and the solution criteria before this problem can be open.
+# QT-1 · Optimal transducers for quantum counting
 
 ## Statement
 
