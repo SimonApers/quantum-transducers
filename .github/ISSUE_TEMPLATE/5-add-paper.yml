@@ -1,24 +1,46 @@
 name: Add a paper
-description: Suggest a paper for the shared bibliography and reading list.
+description: Suggest a paper for the bibliography. A discussion topic opens automatically in Zulip #papers.
 title: "[Paper] "
 labels: ["literature"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        When you submit this form, a bot opens the topic `arXiv:<id> KEY` in Zulip `#papers`, with the
+        title, authors and abstract from arXiv and your answers below. Write math as on GitHub, inline `$x$`;
+        the bot converts it for Zulip.
   - type: input
     id: arxiv
     attributes:
       label: arXiv ID or DOI
+      description: An arXiv ID or link is best. A DOI also works when there is no arXiv version.
       placeholder: "arXiv:2311.15873"
+    validations:
+      required: true
+  - type: input
+    id: summary
+    attributes:
+      label: In one sentence
+      description: The main result, in your own words.
     validations:
       required: true
   - type: textarea
     id: why
     attributes:
-      label: Why it matters for QTrans
+      label: Relevance to QTrans
       description: Which goals or problems it touches, in a sentence or two.
-    validations:
-      required: true
   - type: input
     id: problems
     attributes:
       label: Related problems
-      placeholder: "QT-2, QT-3"
+      placeholder: "QT-1"
+  - type: textarea
+    id: questions
+    attributes:
+      label: Questions for discussion
+      description: At least one question to start the discussion.
+      placeholder: |
+        1. Does the construction in Sec. 3 need the symmetry assumption?
+        2. Does this give a transducer for QT-1?
+    validations:
+      required: true

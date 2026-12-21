@@ -1,0 +1,45 @@
+name: paper-to-zulip
+
+# When someone submits the "Add a paper" issue form, open a discussion topic in Zulip
+# #papers with the paper's metadata and the submitter's answers, then reply on the issue
+# with a link to the topic.
+#
+# Setup (repository owner): Settings -> Secrets and variables -> Actions
+#   Secrets:   ZULIP_BOT_EMAIL, ZULIP_BOT_API_KEY   (the Zulip bot's email and API key)
+#   Variables: ZULIP_PAPERS_CHANNEL_ID              (optional; makes the issue reply link to the topic)
+#
+# To post again for an existing issue (for example after fixing a secret):
+#   Actions -> paper-to-zulip -> Run workflow, with the issue number.
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number of an "Add a paper" issue
+        required: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  post:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      startsWith(github.event.issue.title, '[Paper]') ||
+      contains(github.event.issue.labels.*.name, 'literature')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open the Zulip topic and reply on the issue
+        env:
+          ZULIP_SITE: https://qutra.zulipchat.com
+          ZULIP_CHANNEL: papers
+          ZULIP_CHANNEL_ID: ${{ vars.ZULIP_PAPERS_CHANNEL_ID }}
+          ZULIP_BOT_EMAIL: ${{ secrets.ZULIP_BOT_EMAIL }}
+          ZULIP_BOT_API_KEY: ${{ secrets.ZULIP_BOT_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.inputs.issue }}
+        run: python3 tools/paper_to_zulip.py
