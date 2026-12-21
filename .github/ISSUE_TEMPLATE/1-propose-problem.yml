@@ -80,7 +80,7 @@ body:
     attributes:
       label: AI use in drafting this proposal
       options:
-        - none
+        - "no AI used"
         - assisted
         - substantial
         - generated

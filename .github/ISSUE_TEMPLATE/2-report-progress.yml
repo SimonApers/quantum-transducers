@@ -83,7 +83,7 @@ body:
     attributes:
       label: AI use
       options:
-        - none
+        - "no AI used"
         - assisted
         - substantial
         - generated
