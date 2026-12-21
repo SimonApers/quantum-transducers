@@ -7,6 +7,8 @@ Add papers with the "Add a paper" issue form; discuss them in Zulip `#papers`, o
 
 - [DLR26] Dubus, Ladeuze, Roland. *Optimal transducers using symmetries.* [arXiv:2610.02133](https://arxiv.org/abs/2610.02133).
 - [ADSZZ26] An, Dong, Shao, Zhang, Zhao. *Transducer-based linear combination of unitaries.* [arXiv:2609.40073](https://arxiv.org/abs/2609.40073).
+- [Low26] Low. *Multivariate quantum signal processing.* [arXiv:2610.01125](https://arxiv.org/abs/2610.01125). Transducers as multiport IIR filters: QSP for several noncommuting block-encoded matrices, with a separate cost for each oracle.
+- [GJL26] Gao, Ji, Liu. *Simultaneously query-optimal quantum linear-system algorithm.* [arXiv:2609.33686](https://arxiv.org/abs/2609.33686). Uses transducers to be optimal in matrix and state-preparation queries at the same time.
 ### Counting (QT-1)
 
 - [BHT98] Brassard, Høyer, Tapp. *Quantum counting.* ICALP 1998. [arXiv:quant-ph/9805082](https://arxiv.org/abs/quant-ph/9805082).
