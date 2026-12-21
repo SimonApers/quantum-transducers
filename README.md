@@ -8,7 +8,7 @@ Community based knowledge repository on transducers for quantum algorithms (as i
 - **Reading list:** [literature/](literature/).
 - **Discussion:** [Zulip](https://qutra.zulipchat.com/join/tuhfy3iczfnbcynxrx4j6ssz/). Each problem has a topic named after its ID in the `#problems` channel.
 
-This project is kindly sponsored by [zulip](https://zulip.com/). Zulip is an organized team chat app designed for efficient communication.
+This project is kindly sponsored by [Zulip](https://zulip.com/). Zulip is an organized team chat app designed for efficient communication.
 
 ## Statuses
 
