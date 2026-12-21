@@ -67,7 +67,7 @@ One topic per paper, named [KEY] Authors: Title. Add a paper with the GitHub for
 ````text
 **Welcome to #Problems.** Each open problem of the registry has one topic here, named `QT-n: <title>`, and each proposal under review has one named `Proposal: <title>`. The [problem index](https://github.com/SimonApers/quantum-transducers/blob/main/problems/INDEX.md) lists them all, with sub-problems shown under their parent.
 
-**This channel is public.** Partial results you are not ready to publish don't belong here; ask a maintainer for a private working-group channel.
+**This channel is semi-public.** All members of the server can see this channel,however Guests cannot, thus it should be safe from AI scraping, however any member of the community can see it; if necessary ask a maintainer for a private working-group channel.
 
 **Proposing a problem or a sub-problem**
 1. **Check first** that it isn't in the [index](https://github.com/SimonApers/quantum-transducers/blob/main/problems/INDEX.md).
@@ -113,7 +113,7 @@ One topic per problem (QT-n: title) and per proposal (Proposal: title). Propose 
 ````text
 **Welcome to #Goals.** Goals are the long-term aims that give the problem list its direction: every problem in the registry serves at least one. Each goal has one topic here, named `Gn: <title>`, opened by a bot when the goal page is added. The goal pages are [on GitHub](https://github.com/SimonApers/quantum-transducers/tree/main/goals).
 
-**This channel is public.**
+**This channel is public.** All members of the server can see this channel,however Guests cannot, thus it should be safe from AI scraping, however any member of the community can see it; if necessary ask a maintainer for a private working-group channel.
 
 **What to discuss in a goal's topic**
 - Its framing: is the aim right, too broad, too narrow?
