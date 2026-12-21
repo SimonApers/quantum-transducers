@@ -1,7 +1,7 @@
 # Curators review every change to the registry. Replace @ORG/qtrans-curators with your team.
-*                    @ORG/qtrans-curators
-/goals/              @ORG/qtrans-curators
-/GOVERNANCE.md       @ORG/qtrans-maintainers
-/registry.yml        @ORG/qtrans-maintainers
-/.github/            @ORG/qtrans-maintainers
-/tools/              @ORG/qtrans-maintainers
+*                    @SimonApers @Dubus-Benoit
+/goals/              @SimonApers @Dubus-Benoit
+/GOVERNANCE.md       @SimonApers @Dubus-Benoit
+/registry.yml        @SimonApers @Dubus-Benoit
+/.github/            @SimonApers @Dubus-Benoit
+/tools/              @SimonApers @Dubus-Benoit

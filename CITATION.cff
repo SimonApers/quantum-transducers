@@ -4,7 +4,7 @@ title: "QTrans: a community registry of open problems on quantum transducers"
 type: dataset
 authors:
   - name: "QTrans contributors"
-repository-code: "https://github.com/ORG/qtrans"   # TODO: your repository URL
+repository-code: "https://github.com/SimonApers/quantum-transducers"   # TODO: your repository URL
 license: CC-BY-4.0
 keywords:
   - quantum algorithms
