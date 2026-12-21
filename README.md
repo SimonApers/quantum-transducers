@@ -26,4 +26,4 @@ Cite a problem by its ID and statement version, for example "QTrans problem QT-7
 
 ## Licence
 
-Content under CC BY 4.0, tools under MIT; see [LICENSE.md](LICENSE.md).
+Content under CC BY 4.0, tools under MIT; see [LICENSING.md](LICENSING.md).
