@@ -37,7 +37,8 @@ DOI = re.compile(r"\b(10\.\d{4,9}/[^\s\"<>]+)", re.IGNORECASE)
 
 # --------------------------------------------------------------------------- HTTP
 
-def http(url: str, data: dict | None = None, headers: dict | None = None, json_body: dict | None = None) -> bytes:
+def http(url: str, data: dict | None = None, headers: dict | None = None, json_body: dict | None = None,
+         method: str | None = None) -> bytes:
     req_headers = {"User-Agent": USER_AGENT, **(headers or {})}
     body = None
     if json_body is not None:
@@ -46,7 +47,7 @@ def http(url: str, data: dict | None = None, headers: dict | None = None, json_b
     elif data is not None:
         body = urllib.parse.urlencode(data).encode()
         req_headers["Content-Type"] = "application/x-www-form-urlencoded"
-    req = urllib.request.Request(url, data=body, headers=req_headers)
+    req = urllib.request.Request(url, data=body, headers=req_headers, method=method)
     with urllib.request.urlopen(req, timeout=30) as resp:
         return resp.read()
 
@@ -179,9 +180,39 @@ def author_list(authors: list[str]) -> str:
     return ", ".join(authors)
 
 
-def make_topic(kind: str, ident: str, key: str) -> str:
-    topic = f"arXiv:{ident} {key}" if kind == "arxiv" else f"{key} doi:{ident}"
-    return topic if len(topic) <= TOPIC_MAX else topic[: TOPIC_MAX - 1] + "…"
+def short_authors(surnames: list[str]) -> str:
+    """Low / Gao and Ji / Belovs et al."""
+    names = [s for s in surnames if s]
+    if not names:
+        return ""
+    if len(names) == 1:
+        return names[0]
+    if len(names) == 2:
+        return f"{names[0]} and {names[1]}"
+    return f"{names[0]} et al."
+
+
+def canonical_title(meta: dict) -> str | None:
+    """The issue-title convention: [Paper] Title (Author)."""
+    if not meta.get("title"):
+        return None
+    who = short_authors(meta.get("surnames") or [])
+    return f"[Paper] {meta['title']}" + (f" ({who})" if who else "")
+
+
+def make_topic(kind: str, ident: str, key: str, meta: dict | None = None) -> str:
+    """Topic name "[KEY] Authors: Title", cut to Zulip's length limit.
+
+    Falls back to "arXiv:<id> KEY" (or "KEY doi:<doi>") when the paper's metadata could not be fetched.
+    The same paper always gives the same topic, so a repeat submission lands in the existing topic.
+    """
+    meta = meta or {}
+    if meta.get("title"):
+        who = short_authors(meta.get("surnames") or [])
+        topic = f"[{key}] {who + ': ' if who else ''}{meta['title']}"
+    else:
+        topic = f"arXiv:{ident} {key}" if kind == "arxiv" else f"{key} doi:{ident}"
+    return topic if len(topic) <= TOPIC_MAX else topic[: TOPIC_MAX - 1].rstrip() + "…"
 
 
 def zulip_hash(text: str) -> str:
@@ -236,6 +267,20 @@ def comment_on_issue(issue: dict, text: str) -> None:
          headers=github_headers(), json_body={"body": text})
 
 
+def rename_issue(issue: dict, title: str | None) -> None:
+    if not title or title == issue.get("title"):
+        return
+    if os.environ.get("DRY_RUN"):
+        print(f"\n--- issue title ---\n{issue.get('title')!r} -> {title!r}")
+        return
+    repo = os.environ["GITHUB_REPOSITORY"]
+    try:
+        http(f"https://api.github.com/repos/{repo}/issues/{issue['number']}", headers=github_headers(),
+             json_body={"title": title}, method="PATCH")
+    except urllib.error.HTTPError as exc:  # a wrong title is cosmetic: keep going
+        print(f"warning: could not rename the issue ({exc.code})", file=sys.stderr)
+
+
 def post_to_zulip(topic: str, content: str) -> int | None:
     site = os.environ["ZULIP_SITE"].rstrip("/")
     channel = os.environ.get("ZULIP_CHANNEL", "papers")
@@ -283,10 +328,12 @@ def main() -> int:
         print(f"warning: could not fetch metadata for {ident}: {exc}", file=sys.stderr)
     meta = meta or {"title": "", "authors": [], "surnames": [], "year": "", "abstract": ""}
     key = make_key(meta["surnames"], meta["year"] or ("20" + ident[:2] if kind == "arxiv" and ident[:2].isdigit() else ""))
-    topic = make_topic(kind, ident, key)
+    topic = make_topic(kind, ident, key, meta)
     post_to_zulip(topic, build_message(meta, kind, ident, key, fields, issue))
+    rename_issue(issue, canonical_title(meta))
     link = topic_link(topic)
-    where = f"[#papers > {topic}]({link})" if link else f"`#papers > {topic}` on {os.environ['ZULIP_SITE']}"
+    channel = os.environ.get("ZULIP_CHANNEL", "papers")
+    where = f"[#{channel} > {topic}]({link})" if link else f"`#{channel} > {topic}` on {os.environ['ZULIP_SITE']}"
     comment_on_issue(issue, f"Discussion topic opened in Zulip: {where}.\n\nSuggested bib key: `{key}`.")
     print(f"Posted to #{os.environ.get('ZULIP_CHANNEL', 'papers')} > {topic}")
     return 0

@@ -1,7 +1,7 @@
 name: paper-to-zulip
 
 # When someone submits the "Add a paper" issue form, open a discussion topic in Zulip
-# #papers with the paper's metadata and the submitter's answers, then reply on the issue
+# #Papers with the paper's metadata and the submitter's answers, then reply on the issue
 # with a link to the topic.
 #
 # Setup (repository owner): Settings -> Secrets and variables -> Actions
@@ -36,7 +36,7 @@ jobs:
       - name: Open the Zulip topic and reply on the issue
         env:
           ZULIP_SITE: https://qutra.zulipchat.com
-          ZULIP_CHANNEL: papers
+          ZULIP_CHANNEL: Papers           # exact channel name, as shown in Zulip
           ZULIP_CHANNEL_ID: ${{ vars.ZULIP_PAPERS_CHANNEL_ID }}
           ZULIP_BOT_EMAIL: ${{ secrets.ZULIP_BOT_EMAIL }}
           ZULIP_BOT_API_KEY: ${{ secrets.ZULIP_BOT_API_KEY }}

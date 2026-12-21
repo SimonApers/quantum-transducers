@@ -1,12 +1,16 @@
 name: Add a paper
-description: Suggest a paper for the bibliography. A discussion topic opens automatically in Zulip #papers.
+description: "Suggest a paper for the bibliography. Title it: [Paper] Title (Author). A Zulip #Papers topic opens automatically."
 title: "[Paper] "
 labels: ["literature"]
 body:
   - type: markdown
     attributes:
       value: |
-        When you submit this form, a bot opens the topic `arXiv:<id> KEY` in Zulip `#papers`, with the
+        **Issue title:** `[Paper] Title (Author)`, for example `[Paper] Multivariate Quantum Signal Processing (Low)`.
+        With two authors write `(Gao and Ji)`, with three or more `(Belovs et al.)`. If the title doesn't match,
+        the bot corrects it from the arXiv record.
+
+        When you submit this form, a bot opens the topic `[KEY] Authors: Title` in Zulip `#Papers`, with the
         title, authors and abstract from arXiv and your answers below. Write math as on GitHub, inline `$x$`;
         the bot converts it for Zulip.
   - type: input
