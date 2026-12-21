@@ -1,6 +1,6 @@
 name: Add a paper
 description: "Suggest a paper for the bibliography. Title it: [Paper] Title (Author). A Zulip #Papers topic opens automatically."
-title: "[Paper] "
+title: "[Paper] Title (Author)"
 labels: ["literature"]
 body:
   - type: markdown
