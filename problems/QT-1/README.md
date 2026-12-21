@@ -10,9 +10,7 @@ parent:
 relation:
 areas:
   - "areas: [primitives, symmetry, adversary]"
-related:
-  - id: QT-2
-    type: see-also
+related:[]
 posed_by: []
 source: Gap left by [DLR26], which treats search, amplitude amplification and estimation but not counting
 curators: []
