@@ -42,7 +42,7 @@ jobs:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.action == 'bootstrap')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - run: pip install -r tools/requirements.txt
@@ -63,7 +63,7 @@ jobs:
         contains(github.event.issue.labels.*.name, 'proposal')))
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: pip install -r tools/requirements.txt
       - name: Open the proposal topic and reply on the issue
         env:

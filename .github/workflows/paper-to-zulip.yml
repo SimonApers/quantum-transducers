@@ -32,7 +32,7 @@ jobs:
       contains(github.event.issue.labels.*.name, 'literature')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Open the Zulip topic and reply on the issue
         env:
           ZULIP_SITE: https://qutra.zulipchat.com
