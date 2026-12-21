@@ -80,17 +80,13 @@ Counting is the standard estimation primitive and is called inside larger algori
 ## Progress log
 
 <!-- qtrans:begin notes -->
-
-_No notes yet._
-
+*No notes yet.*
 <!-- qtrans:end notes -->
 
 ## Sub-problems
 
 <!-- qtrans:begin subproblems -->
-
-_None yet._
-
+*None yet.*
 <!-- qtrans:end subproblems -->
 
 ## References
