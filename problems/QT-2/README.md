@@ -59,11 +59,13 @@ What has been tried, what fails and why. Link the notes that record failed attem
 ## Progress log
 
 <!-- qtrans:begin notes -->
+*No notes yet.*
 <!-- qtrans:end notes -->
 
 ## Sub-problems
 
 <!-- qtrans:begin subproblems -->
+*None yet.*
 <!-- qtrans:end subproblems -->
 
 ## References
