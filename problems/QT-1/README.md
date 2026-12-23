@@ -92,6 +92,7 @@ Counting is the standard estimation primitive and is called inside larger algori
 ## References
 
 - [AR20] S. Aaronson, P. Rall. Quantum approximate counting, simplified. SOSA 2020. [arXiv:1908.10846](https://arxiv.org/abs/1908.10846)
+- [ADSZZ26] Dong An, Dekuan Dong, Changpeng Shao, Yuxin Zhang, Chenhao Zhao: Transducer-based linear combination of unitaries: theory and applications [arXiv:2609.40073](https://arXiv.org/abs/2609.40073).
 - [BHT98] G. Brassard, P. Høyer, A. Tapp. Quantum counting. ICALP 1998. [arXiv:quant-ph/9805082](https://arxiv.org/abs/quant-ph/9805082)
 - [BHMT02] G. Brassard, P. Høyer, M. Mosca, A. Tapp. Quantum amplitude amplification and estimation. Contemp. Math. 305 (2002). [arXiv:quant-ph/0005055](https://arxiv.org/abs/quant-ph/0005055)
 - [BJY24] A. Belovs, S. Jeffery, D. Yolcu. Taming quantum time complexity. Quantum 8, 1444 (2024). [arXiv:2311.15873](https://arxiv.org/abs/2311.15873)
