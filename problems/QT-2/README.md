@@ -27,20 +27,11 @@ resolution:
 # QT-2 · Time- and query-efficient transducer for amplitude amplification
 
 ## Statement
-
-State the problem so that a solution is unambiguous. Define every object here or point
-to [glossary/notation.md](../../glossary/notation.md). On GitHub, inline math is `$W(S,\xi)$`
-and display math is a `math` code block:
-
-```math
-S(\xi \oplus v) = \tau \oplus v
-```
+Can we construct a garbage-free transducer for amplitude amplification that is time- and query-efficient?
 
 ## What counts as a solution
 
-- **Positive resolution:** what must be constructed or proved.
-- **Negative resolution:** what counterexample or lower bound settles it the other way.
-- **Partial progress:** which special cases, weaker bounds or conditional results count.
+A garbage-free transducer for amplitude amplification that is time- and query-efficient.
 
 ## Motivation
 
@@ -50,7 +41,8 @@ Why it matters and which goal it advances, in one paragraph.
 
 | Result | Reference | Notes |
 | --- | --- | --- |
-|  |  |  |
+|  Time-efficient AA transducer in|  [ARZ26](arXiv:2609.40073) | time-efficient implementation but creates garbage (the history state,roughly) |
+|Query-efficient AA transducer|[ARZ26](arXiv:2610.02133), [CAG26](arXiv:2609.40217)|no garbage but no time-efficient implementation|
 
 ## Approaches and obstacles
 
