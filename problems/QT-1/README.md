@@ -30,7 +30,9 @@ Let $x \in \{0,1\}^N$ be accessed through the standard oracle $O_x : |i\rangle|b
 
 **Exact counting** is the state-conversion problem that maps a fixed initial state to $|t\rangle$, in the formulation of [BJY24, Sec. 8.1]:
 
-$$\bigl\{\, (\,|0\rangle,\ |\,|x|\,\rangle,\ O_x \,) \,\bigr\}_{x \in \{0,1\}^N}.$$
+$$
+\bigl\{\, (\,|0\rangle,\ |\,|x|\,\rangle,\ O_x \,) \,\bigr\}_{x \in \{0,1\}^N}.
+$$
 
 **Approximate counting** with relative error $\varepsilon$ replaces $|t\rangle$ by target states $|f_t\rangle$ whose overlaps encode the precision,
 
