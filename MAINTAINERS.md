@@ -11,7 +11,7 @@ How to run the QTrans registry day to day. Rules (statuses, verification, credit
 ## 1. One-time setup on your computer
 
 ```bash
-git clone git@github.com:SimonApers/quantum-transducers.git
+git clone https://github.com/SimonApers/quantum-transducers.git
 cd quantum-transducers
 python3 -m venv .venv && source .venv/bin/activate      # run `source .venv/bin/activate` again in new terminals
 pip install -r tools/requirements.txt
